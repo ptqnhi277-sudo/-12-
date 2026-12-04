@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的16小时生活挑战</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#20283a;--muted:#68738a;--accent:#5268d9;--line:#e4e8f1;--soft:#eef1ff;--good:#18865b;--danger:#c44d4d}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--ink);font-family:Arial,"Microsoft YaHei",sans-serif}
+main{max-width:850px;margin:auto}.hero{background:linear-gradient(135deg,#536bdc,#8290ed);color:#fff;border-radius:22px;padding:25px;margin-bottom:16px}
+h1{font-size:clamp(24px,5vw,34px);margin:0 0 7px}.hero p{margin:0;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:20px;margin:14px 0;box-shadow:0 5px 18px #27345a0a}
+h2{font-size:18px;margin:0 0 15px}.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.field{flex:1;min-width:150px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+input,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+button{border:0;border-radius:10px;padding:12px 17px;font-size:14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--accent);color:#fff}.secondary{background:var(--soft);color:var(--accent)}.danger{background:#fff0f0;color:var(--danger)}
+.stats{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:15px 0 8px}.bigtime{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.progress{height:12px;border-radius:20px;background:#edf0f6;overflow:hidden}.bar{height:100%;width:0;background:var(--good);transition:width .2s}
+.timer{text-align:center;padding:5px}.count{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums;margin:2px 0}.timer-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.wordlist{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--soft);color:#4053b7;padding:7px 11px;border-radius:30px;font-size:14px}
+.records{display:flex;flex-direction:column;gap:9px}.record{display:flex;justify-content:space-between;gap:12px;padding:12px;background:#f8f9fd;border-radius:11px}.record small{display:block;color:var(--muted);margin-top:4px}.record time{font-weight:700;white-space:nowrap;text-align:right}
+.note{font-size:13px;color:var(--muted);line-height:1.6}.footer-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:560px){body{padding:13px}.card{padding:16px}.record{font-size:14px}.bigtime{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <h1>我的16小时生活挑战</h1>
+    <p>接龙说一说：你的一天是怎么过的？</p>
+  </header>
+
+  <section class="card">
+    <h2>⏰ 时间统计</h2>
+    <div class="row">
+      <div class="field">
+        <label for="startTime">开始时间</label>
+        <input id="startTime" type="time" value="07:00">
+      </div>
+      <div class="field">
+        <label>目前结束时间</label>
+        <div class="bigtime" id="endTime">07:00</div>
+      </div>
+    </div>
+    <div class="stats"><strong>累计活动时间</strong><strong id="totalText">0分钟 / 480分钟</strong></div>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+    <div class="stats muted"><span>0小时</span><span>4小时</span><span>8小时</span></div>
+    <p id="status" class="note">游戏开始！请第一位同学接龙。</p>
+  </section>
+
+  <section class="card">
+    <h2>✍️ 记录活动</h2>
+    <label for="activityInput">活动内容（请在内容中写明持续时间）</label>
+    <div class="row">
+      <div class="field" style="flex:3">
+        <input id="activityInput" type="text" placeholder="例如：洗了半个小时澡（30分钟）">
+      </div>
+      <button class="primary" id="addBtn">添加活动</button>
+    </div>
+    <p class="note">填写格式示例：聊天 30分钟、散步 1小时、看书 45分钟。系统会根据“数字 + 分钟/小时”自动计算时间。也可以输入“半小时”“一个半小时”等常见说法。</p>
+  </section>
+
+  <section class="card">
+    <h2>⏳ 10秒思考挑战</h2>
+    <div class="timer">
+      <div class="count" id="countdown">15</div>
+      <div class="muted" id="timerMessage">准备好了吗？</div>
+    </div>
+    <div class="timer-actions">
+      <button class="primary" id="startTimer">开始计时</button>
+      <button class="secondary" id="resetTimer">重新计时</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📝 已经使用的离合词</h2>
+    <div class="wordlist" id="wordList"><span class="muted">暂时还没有记录。</span></div>
+    <p class="note">提示：添加活动时，可以在活动内容中标出离合词，例如：跟朋友见面（见面）。系统会自动收集括号中的词语，方便检查是否重复。</p>
+  </section>
+
+  <section class="card">
+    <h2>📋 活动记录 <span class="muted" id="recordCount">0项</span></h2>
+    <div class="records" id="records"><p class="muted" style="text-align:center">等待第一位同学开始接龙……</p></div>
+  </section>
+
+  <div class="footer-actions">
+    <button class="secondary" id="undoBtn" disabled>撤销上一项</button>
+    <button class="danger" id="restartBtn">重新开始游戏</button>
+  </div>
+  <p class="note" style="text-align:center;margin-top:17px">游戏目标：累计活动时间达到8小时。每位同学有15秒钟思考时间。</p>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let records = [], timer = null, remaining = 15;
+ const pad = n => String(n).padStart(2,'0');
+ const startMinutes = () => {const [h,m]=$('startTime').value.split(':').map(Number);return h*60+m};
+ const totalMinutes = () => records.reduce((s,r)=>s+r.minutes,0);
+ const clock = n => `${pad(Math.floor((n%1440)/60))}:${pad(n%60)}`;
+ function parseDuration(text){
+   // 支持 30分钟、1小时、1.5小时、半小时、一个半小时
+   let m=text.match(/(\d+(?:\.\d+)?)\s*分钟/);
+   if(m) return Math.round(Number(m[1]));
+   m=text.match(/(\d+(?:\.\d+)?)\s*小时/);
+   if(m) return Math.round(Number(m[1])*60);
+   if(/一个半小时|1个半小时/.test(text)) return 90;
+   if(/半个小时|半小时/.test(text)) return 30;
+   return null;
+ }
+ function extractWord(text){
+   const m=text.match(/[（(]([^（）()]+)[）)]/);
+   return m ? m[1].trim() : '';
+ }
+ function recalc(){
+   let cursor=startMinutes();
+   records.forEach(r=>{r.from=clock(cursor);cursor+=r.minutes;r.to=clock(cursor)});
+ }
+ function render(){
+   const total=totalMinutes();
+   $('endTime').textContent=clock(startMinutes()+total);
+   $('totalText').textContent=`${total}分钟 / 480分钟`;
+   $('progressBar').style.width=Math.min(100,total/480*100)+'%';
+   $('status').textContent=total>=480?'🎉 恭喜！你们完成了8小时挑战！':`还差${480-total}分钟就完成挑战了，继续接龙！`;
+   $('recordCount').textContent=records.length+'项';
+   $('undoBtn').disabled=!records.length;
+   $('addBtn').disabled=total>=480;
+   $('records').innerHTML=records.length?records.map((r,i)=>`
+    <div class="record">
+      <div><strong>${i+1}. ${escapeHtml(r.activity)}</strong><small>${r.minutes}分钟${r.word?' · 离合词：'+escapeHtml(r.word):''}</small></div>
+      <time>${r.from}<small>至 ${r.to}</small></time>
+    </div>`).join(''):'<p class="muted" style="text-align:center">等待第一位同学开始接龙……</p>';
+   const words=[...new Set(records.map(r=>r.word).filter(Boolean))];
+   $('wordList').innerHTML=words.length?words.map(w=>`<span class="chip">${escapeHtml(w)}</span>`).join(''):'<span class="muted">暂时还没有记录。</span>';
+ }
+ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function stopTimer(){if(timer){clearInterval(timer);timer=null;}}
+ function resetTimer(){stopTimer();remaining=15;$('countdown').textContent='15';$('timerMessage').textContent='准备好了吗？';}
+ $('addBtn').addEventListener('click',()=>{
+   const activity=$('activityInput').value.trim();
+   if(!activity){alert('请先输入活动内容。');return;}
+   const minutes=parseDuration(activity);
+   if(!minutes||minutes<=0){alert('请在活动内容中写明时间，例如：聊天 30分钟 或 散步 1小时。');return;}
+   const word=extractWord(activity);
+   if(word && records.some(r=>r.word===word)){alert(`“${word}”已经使用过了，请换一个离合词！`);return;}
+   if(totalMinutes()+minutes>480){alert('累计时间不能超过8小时，请调整活动时长。');return;}
+   records.push({activity,minutes,word});
+   $('activityInput').value='';
+   recalc();render();resetTimer();
+   $('activityInput').focus();
+ });
+ $('activityInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click()});
+ $('startTime').addEventListener('change',()=>{recalc();render()});
+ $('startTimer').addEventListener('click',()=>{
+   if(timer)return;
+   if(remaining<=0)remaining=15;
+   $('timerMessage').textContent='开始思考！';
+   timer=setInterval(()=>{
+     remaining--; $('countdown').textContent=remaining;
+     if(remaining<=0){stopTimer();$('timerMessage').textContent='⏰ 时间到！请开始说话！';}
+   },1000);
+ });
+ $('resetTimer').addEventListener('click',resetTimer);
+ $('undoBtn').addEventListener('click',()=>{records.pop();recalc();render()});
+ $('restartBtn').addEventListener('click',()=>{
+   if(!confirm('确定要清空所有记录并重新开始吗？'))return;
+   records=[];$('activityInput').value='';resetTimer();recalc();render();
+ });
+ render();
+})();
+</script>
+</body>
+</html>
